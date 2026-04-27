@@ -13,6 +13,17 @@ export interface Ingreso {
   updated_at: string;
 }
 
+export interface Egreso {
+  id: string;
+  user_id: string;
+  amount: number;
+  currency: Currency;
+  description: string | null;
+  date: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Mercaderia {
   id: string;
   user_id: string;
@@ -73,6 +84,26 @@ export interface FunFundTransaction {
   type: FunFundTransactionType;
   description: string | null;
   date: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SaldoInicial {
+  id: string;
+  user_id: string;
+  saldo_ars: number;
+  saldo_usd: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FunFundWish {
+  id: string;
+  user_id: string;
+  name: string;
+  target_amount: number;
+  currency: Currency;
+  priority: number;
   created_at: string;
   updated_at: string;
 }

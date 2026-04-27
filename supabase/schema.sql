@@ -99,6 +99,46 @@ CREATE POLICY "servicios: solo el dueño"
   WITH CHECK (auth.uid() = user_id);
 
 -- --------------------------------------------------------
+-- EGRESOS
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.egresos (
+  id          UUID        DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id     UUID        REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+  amount      NUMERIC(15, 2) NOT NULL CHECK (amount > 0),
+  currency    VARCHAR(3)  NOT NULL CHECK (currency IN ('ARS', 'USD')),
+  description TEXT,
+  date        DATE        NOT NULL,
+  created_at  TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  updated_at  TIMESTAMPTZ DEFAULT NOW() NOT NULL
+);
+
+ALTER TABLE public.egresos ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "egresos: solo el dueño"
+  ON public.egresos FOR ALL
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+-- --------------------------------------------------------
+-- SALDO INICIAL — Configuración (1 fila por usuario)
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.saldo_inicial (
+  id          UUID        DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id     UUID        REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL UNIQUE,
+  saldo_ars   NUMERIC(15, 2) NOT NULL DEFAULT 0.00 CHECK (saldo_ars >= 0),
+  saldo_usd   NUMERIC(15, 2) NOT NULL DEFAULT 0.00 CHECK (saldo_usd >= 0),
+  created_at  TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  updated_at  TIMESTAMPTZ DEFAULT NOW() NOT NULL
+);
+
+ALTER TABLE public.saldo_inicial ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "saldo_inicial: solo el dueño"
+  ON public.saldo_inicial FOR ALL
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+-- --------------------------------------------------------
 -- FUN FUND — Configuración (1 fila por usuario)
 -- --------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.fun_fund_config (
@@ -140,6 +180,27 @@ CREATE POLICY "fun_fund_transactions: solo el dueño"
   WITH CHECK (auth.uid() = user_id);
 
 -- --------------------------------------------------------
+-- FUN FUND — Lista de deseos
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.fun_fund_wishes (
+  id             UUID        DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id        UUID        REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+  name           TEXT        NOT NULL,
+  target_amount  NUMERIC(15, 2) NOT NULL CHECK (target_amount > 0),
+  currency       VARCHAR(3)  NOT NULL CHECK (currency IN ('ARS', 'USD')),
+  priority       INTEGER     NOT NULL DEFAULT 0,
+  created_at     TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  updated_at     TIMESTAMPTZ DEFAULT NOW() NOT NULL
+);
+
+ALTER TABLE public.fun_fund_wishes ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "fun_fund_wishes: solo el dueño"
+  ON public.fun_fund_wishes FOR ALL
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+-- --------------------------------------------------------
 -- TRIGGER: updated_at automático para todas las tablas
 -- --------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.handle_updated_at()
@@ -155,8 +216,8 @@ DECLARE
   t TEXT;
 BEGIN
   FOREACH t IN ARRAY ARRAY[
-    'ingresos', 'mercaderia', 'deudas',
-    'servicios', 'fun_fund_config', 'fun_fund_transactions'
+    'ingresos', 'egresos', 'mercaderia', 'deudas',
+    'servicios', 'fun_fund_config', 'fun_fund_transactions', 'fun_fund_wishes', 'saldo_inicial'
   ] LOOP
     EXECUTE format(
       'CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.%I

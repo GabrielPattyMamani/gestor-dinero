@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -13,10 +14,12 @@ import {
   Coins,
   LineChart,
   ChevronRight,
+  Menu,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 const navItems = [
   { href: "/", label: "Panel de Control", icon: LayoutDashboard },
@@ -28,7 +31,7 @@ const navItems = [
   { href: "/proyecciones", label: "Proyecciones", icon: LineChart },
 ];
 
-export function Sidebar() {
+function SidebarInner({ onNavClick }: { onNavClick?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
@@ -44,7 +47,7 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="flex h-screen w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
+    <div className="flex h-full flex-col overflow-hidden">
       {/* Logo */}
       <div className="px-4 py-5">
         <div className="flex items-center gap-2.5">
@@ -86,6 +89,7 @@ export function Sidebar() {
             <Link
               key={href}
               href={href}
+              onClick={onNavClick}
               className={cn(
                 "group flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
                 isActive
@@ -98,7 +102,9 @@ export function Sidebar() {
                   size={15}
                   className={cn(
                     "shrink-0 transition-colors",
-                    isActive ? "text-primary" : "text-muted-foreground group-hover:text-sidebar-foreground"
+                    isActive
+                      ? "text-primary"
+                      : "text-muted-foreground group-hover:text-sidebar-foreground"
                   )}
                 />
                 {label}
@@ -128,6 +134,40 @@ export function Sidebar() {
           Cerrar sesión
         </button>
       </div>
+    </div>
+  );
+}
+
+export function Sidebar() {
+  return (
+    <aside className="hidden md:flex h-screen w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
+      <SidebarInner />
     </aside>
+  );
+}
+
+export function MobileSidebarTrigger() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="flex items-center justify-center rounded-lg p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground md:hidden"
+        aria-label="Abrir menú de navegación"
+      >
+        <Menu size={20} />
+      </button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          side="left"
+          showCloseButton={false}
+          className="gap-0 p-0 bg-sidebar"
+        >
+          <SheetTitle className="sr-only">Menú de navegación</SheetTitle>
+          <SidebarInner onNavClick={() => setOpen(false)} />
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }

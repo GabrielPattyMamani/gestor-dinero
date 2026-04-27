@@ -1,4 +1,4 @@
-import { Sidebar } from "@/components/shared/sidebar";
+import { Sidebar, MobileSidebarTrigger } from "@/components/shared/sidebar";
 
 export default function DashboardLayout({
   children,
@@ -10,9 +10,10 @@ export default function DashboardLayout({
       <Sidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Topbar */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-background/80 px-6 backdrop-blur-sm">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-background/80 px-4 md:px-6 backdrop-blur-sm">
           <div className="flex items-center gap-2">
-            <div className="flex gap-1">
+            <MobileSidebarTrigger />
+            <div className="hidden md:flex gap-1">
               {["Panel", "Análisis", "Reportes"].map((tab, i) => (
                 <button
                   key={tab}
@@ -28,7 +29,7 @@ export default function DashboardLayout({
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-muted-foreground">
+            <span className="hidden md:block text-xs text-muted-foreground">
               Gestión Business
             </span>
             <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold text-primary">
@@ -36,7 +37,7 @@ export default function DashboardLayout({
             </div>
           </div>
         </header>
-        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto p-4 md:p-6">{children}</main>
       </div>
     </div>
   );
